@@ -234,7 +234,7 @@ export default class TutorialPage extends React.Component<
 
   _onNext = () => {
     if (this.state.current === Steps.length - 1) {
-      OnboardingActions.moveToPage('authenticate');
+      OnboardingActions.moveToPage('account-choose');
     } else {
       this._showStep(this.state.current + 1);
     }

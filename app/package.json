@@ -1,7 +1,7 @@
 {
-  "name": "mailspring",
-  "productName": "Mailspring",
-  "desktopName": "Mailspring.desktop",
+  "name": "wellspring",
+  "productName": "Wellspring",
+  "desktopName": "wellspring.desktop",
   "version": "2.0.3",
   "repository": {
     "type": "git",
@@ -85,6 +85,8 @@
     "windows-focus-assist": "^1.4.0"
   },
   "allowScripts": {
+    "better-sqlite3@13.2.0": true,
+    "electron@45.6.1": true,
     "es5-ext@0.10.64": true,
     "windows-focus-assist@1.4.0": true
   }

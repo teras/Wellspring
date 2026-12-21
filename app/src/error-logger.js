@@ -9,7 +9,7 @@ if (process.type === 'renderer') {
 }
 
 var appVersion = app.getVersion();
-var SentryErrorReporter = require('./error-logger-extensions/sentry-error-reporter');
+// DISABLED: Sentry error reporting removed for local-only client (no SentryErrorReporter import)
 
 // A globally available ErrorLogger that can report errors to various
 // sources and enhance error functionality.
@@ -33,19 +33,15 @@ module.exports = ErrorLogger = (function () {
     this.inDevMode = args.inDevMode;
     this.resourcePath = args.resourcePath;
 
-    this._startCrashReporter();
+    // DISABLED: Remote crash reporting removed for local-only client
+    // this._startCrashReporter();
 
     this._extendErrorObject();
 
     this._extendNativeConsole();
 
-    this.extensions = [
-      new SentryErrorReporter({
-        inSpecMode: args.inSpecMode,
-        inDevMode: args.inDevMode,
-        resourcePath: args.resourcePath,
-      }),
-    ];
+    // DISABLED: Sentry error reporting removed for local-only client
+    this.extensions = [];
 
     if (this.inSpecMode) {
       return;
@@ -163,8 +159,10 @@ module.exports = ErrorLogger = (function () {
       productName: 'Mailspring',
       companyName: 'Mailspring',
       submitURL: `https://id.getmailspring.com/report-crash?ver=${appVersion}&platform=${process.platform}`,
-      uploadToServer: true,
-      autoSubmit: true,
+      // DISABLED: never upload crash minidumps to the upstream server. Local-only
+      // client keeps crash collection on disk but phones nothing home.
+      uploadToServer: false,
+      autoSubmit: false,
       extra: {
         ver: appVersion,
         platform: process.platform,

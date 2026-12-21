@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { IdentityStore, MailspringAPIRequest } from 'mailspring-exports';
+import { MailspringAPIRequest } from 'mailspring-exports';
 import { AgentAPIError, AgentEvent, Example, ToolContent, NewViewOrigin } from './types';
 
 /**
@@ -81,14 +81,10 @@ export interface AgentTransport {
 
 const RECONNECT_DELAYS_MS = [500, 1000, 2000, 5000, 10000];
 
-function authorization() {
-  const identity = IdentityStore.identity();
-  if (!identity) {
-    throw new AgentAPIError('Sign in with a Mailspring ID to build Views.', {
-      code: 'no_identity',
-    });
-  }
-  return `Basic ${btoa(`${identity.token}:`)}`;
+function authorization(): never {
+  throw new AgentAPIError('Mailspring cloud Views are disabled in Wellspring.', {
+    code: 'cloud_views_disabled',
+  });
 }
 
 async function errorFrom(resp: Response, desc: string) {
@@ -124,8 +120,7 @@ export function parseReply<T extends z.ZodType>(
 }
 
 /**
- * One JSON request to the identity server's Views API. `auth: false` is for the public routes
- * (a shared View's install sheet), which must work before the user signs in.
+ * One JSON request to the identity server's Views API. `auth: false` omits identity credentials.
  */
 export async function requestJSON(
   root: string,

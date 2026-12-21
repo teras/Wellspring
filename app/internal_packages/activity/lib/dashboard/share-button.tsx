@@ -71,32 +71,9 @@ export default class ShareButton extends React.Component<
   }
 
   _onShareReport = async () => {
-    this.setState({
-      loading: true,
-    });
-
-    const link = await MailspringAPIRequest.postStaticPage({
-      key: `activity-${Date.now()}`,
-      html: buildShareHTML(
-        document.querySelector('.activity-dashboard'),
-        document.querySelector('style[source-path*="activity/styles/index.less"]')
-      ),
-    });
-    if (!this._mounted) {
-      return;
-    }
-    this.setState(
-      {
-        loading: false,
-        link: link,
-      },
-      () => {
-        if (this._linkEl) {
-          this._linkEl.setSelectionRange(0, this._linkEl.value.length);
-          this._linkEl.focus();
-        }
-      }
-    );
+    // DISABLED: Share report feature removed for local-only client
+    // This would upload report HTML to remote server
+    return;
   };
 
   render() {

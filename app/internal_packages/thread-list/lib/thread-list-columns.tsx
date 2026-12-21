@@ -13,6 +13,7 @@ import { localized, FocusedPerspectiveStore, Utils, DateUtils, Thread } from 'ma
 import { ThreadArchiveQuickAction, ThreadTrashQuickAction } from './thread-list-quick-actions';
 import ThreadListParticipants from './thread-list-participants';
 import ThreadListIcon from './thread-list-icon';
+import ThreadListAvatar from './thread-list-avatar';
 import { ThreadWithMessagesMetadata } from './types';
 
 // Get and format either last sent or last received timestamp depending on thread-list being viewed
@@ -88,20 +89,19 @@ const c2 = new ListTabular.Column({
   width: 200,
   resolver: (thread: ThreadWithMessagesMetadata) => {
     const hasDraft = (thread.__messages || []).find((m) => m.draft);
-    if (hasDraft) {
-      return (
-        <div style={{ display: 'flex' }}>
-          <ThreadListParticipants thread={thread} />
+    return (
+      <div style={{ display: 'flex', alignItems: 'center' }}>
+        <ThreadListAvatar thread={thread} size={20} style={{ marginLeft: -20, marginRight: 6 }} />
+        <ThreadListParticipants thread={thread} />
+        {hasDraft && (
           <RetinaImg
             name="icon-draft-pencil.png"
             className="draft-icon"
             mode={RetinaImg.Mode.ContentPreserve}
           />
-        </div>
-      );
-    } else {
-      return <ThreadListParticipants thread={thread} />;
-    }
+        )}
+      </div>
+    );
   },
 });
 
@@ -211,6 +211,7 @@ const cNarrow = new ListTabular.Column({
             className="thread-injected-icons"
           />
           <MailImportantIcon thread={thread} showIfAvailableForAnyAccount={true} />
+          <ThreadListAvatar thread={thread} style={{ marginTop: 4 }} />
         </div>
         <div className="thread-info-column">
           <div className="participants-wrapper">

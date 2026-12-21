@@ -1,3 +1,5 @@
+import React from 'react';
+import ReactDOM from 'react-dom';
 import crypto from 'crypto';
 import fs from 'fs';
 import os from 'os';
@@ -36,6 +38,7 @@ import { installSharedView, installedFromShare, shareVersionProblem } from '../l
 import { CURRENT_API_VERSION, INITIAL_API_VERSION } from '../lib/api-version';
 import { POSTER_SIZES, cropToPoster, posterPlan } from '../lib/sharing/posters';
 import { currentShare } from '../lib/sharing/share-sheet';
+import { InstallSheet } from '../lib/sharing/install-sheet';
 
 const SHARE_ID = 'aB3dE5gH7j';
 const VIEW_CODE = 'export default () => null;\n';
@@ -197,11 +200,29 @@ describe('Views sharing: ShareClient', function () {
 
   const client = () => new ShareClient(() => 'https://id.test');
 
-  it('reads public metadata without credentials', async function () {
-    const info = await client().getShared(SHARE_ID);
-    expect(info.name).toBe('Payroll');
-    expect(requests[0].url).toBe(`https://id.test/api/views/shared/${SHARE_ID}`);
-    expect((requests[0].init.headers as Headers).get('Authorization')).toBe(null);
+  it('does not request shared View metadata from the identity server', async function () {
+    let error: any = null;
+    try {
+      await client().getShared(SHARE_ID);
+    } catch (err) {
+      error = err;
+    }
+    expect(error instanceof AgentAPIError).toBe(true);
+    expect(error.code).toBe('sharing_disabled');
+    expect(error.message).toBe('Shared Views are disabled in Wellspring.');
+    expect(requests.length).toBe(0);
+  });
+
+  it('shows that shared Views are disabled when an install link opens', async function () {
+    const host = document.createElement('div');
+    ReactDOM.render(React.createElement(InstallSheet, { shareId: SHARE_ID }), host);
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(host.querySelector('.view-share-error').textContent).toBe(
+      'Shared Views are disabled in Wellspring.'
+    );
+    expect(requests.length).toBe(0);
+    ReactDOM.unmountComponentAtNode(host);
   });
 
   it('refuses a malformed share id before any request', async function () {
@@ -215,24 +236,24 @@ describe('Views sharing: ShareClient', function () {
     expect(requests.length).toBe(0);
   });
 
-  it('installs and removes with the identity token and surfaces quota errors', async function () {
-    let error: any = null;
-    try {
-      await client().install(SHARE_ID);
-    } catch (err) {
-      error = err;
+  it('refuses every authenticated sharing request even with a stale identity', async function () {
+    const calls: Array<() => Promise<unknown>> = [
+      () => client().publish({} as any),
+      () => client().listShares('view-1'),
+      () => client().install(SHARE_ID),
+      () => client().remove(SHARE_ID),
+    ];
+    for (const call of calls) {
+      let error: any = null;
+      try {
+        await call();
+      } catch (err) {
+        error = err;
+      }
+      expect(error instanceof AgentAPIError).toBe(true);
+      expect(error.code).toBe('cloud_views_disabled');
     }
-    expect(error instanceof AgentAPIError).toBe(true);
-    expect(error.code).toBe('quota');
-    expect(error.details.plan).toBe('free');
-    expect(requests[0].init.method).toBe('POST');
-    expect((requests[0].init.headers as Headers).get('Authorization')).toBe(
-      `Basic ${btoa('tok:')}`
-    );
-
-    await client().remove(SHARE_ID);
-    expect(requests[1].url).toBe(`https://id.test/api/views/share/${SHARE_ID}`);
-    expect(requests[1].init.method).toBe('DELETE');
+    expect(requests.length).toBe(0);
   });
 });
 

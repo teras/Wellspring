@@ -65,13 +65,13 @@ class DefaultMailClientItem extends React.Component<
               }
             }}
           >
-            {localized('Use Mailspring as default mail client')}
+            {localized('Use Wellspring as default mail client')}
           </div>
         </SettingsRow>
       );
     }
 
-    const label = localized('Use Mailspring as default mail client');
+    const label = localized('Use Wellspring as default mail client');
     return (
       <SettingsRow label={label}>
         <Switch
@@ -160,6 +160,30 @@ const WorkspaceSection = (props: {
       <ConfigSchemaItem
         configSchema={props.configSchema.properties.workspace.properties.systemTray}
         keyPath="core.workspace.systemTray"
+        config={props.config}
+      />
+
+      <ConfigSchemaItem
+        configSchema={props.configSchema.properties.workspace.properties.trayIconStyle}
+        keyPath="core.workspace.trayIconStyle"
+        config={props.config}
+      />
+
+      <ConfigSchemaItem
+        configSchema={props.configSchema.properties.workspace.properties.traySystemTheme}
+        keyPath="core.workspace.traySystemTheme"
+        config={props.config}
+      />
+
+      <ConfigSchemaItem
+        configSchema={props.configSchema.properties.workspace.properties.showImportant}
+        keyPath="core.workspace.showImportant"
+        config={props.config}
+      />
+
+      <ConfigSchemaItem
+        configSchema={props.configSchema.properties.workspace.properties.showUnreadForAllCategories}
+        keyPath="core.workspace.showUnreadForAllCategories"
         config={props.config}
       />
 

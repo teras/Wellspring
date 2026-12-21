@@ -28,8 +28,6 @@ export const PermanentErrorCodes = [
 export const CanceledErrorCodes = [-123, 'ECONNABORTED'];
 export const SampleTemporaryErrorCode = 504;
 
-let IdentityStore = null;
-
 // server option
 
 export function rootURLForServer(server: 'identity') {
@@ -50,8 +48,7 @@ export function rootURLForServer(server: 'identity') {
 }
 
 /**
- * Sent with every request to the identity server, which records the latest release and the most
- * recent platform-arch each identity uses (/api/me).
+ * Legacy identity request headers. Wellspring blocks identity requests below.
  */
 export function clientInfoHeaders() {
   return {
@@ -113,17 +110,10 @@ export async function makeRequest({
   const root = rootURLForServer(server);
   const url = `${root}${path}`;
 
-  IdentityStore = IdentityStore || require('./stores/identity-store').IdentityStore;
-  const identity = IdentityStore.identity();
-  if (!identity) {
-    throw new Error('makeRequest: A Mailspring identity is required.');
-  }
-
   const init: RequestInit = { ...rest };
   init.headers = new Headers(clientInfoHeaders());
   init.headers.set('Accept', 'application/json');
   init.credentials = 'include';
-  init.headers.set('Authorization', `Basic ${btoa(`${IdentityStore.identity().token}:`)}`);
 
   if (body) {
     if (body instanceof FormData) {
@@ -136,6 +126,7 @@ export async function makeRequest({
 
   const desc = `${init.method || 'GET'} ${url}`;
   const error = new APIError(`${desc} failed`);
+  throw new Error('makeRequest: Mailspring identity server access is disabled in Wellspring.');
   let resp = null;
   try {
     resp = await fetch(url, init);

@@ -34,17 +34,11 @@ export default class AccountErrorNotification extends React.Component<
   }
 
   _onContactSupport = (erroredAccount: Account) => {
-    // Pre-fill a new topic in the community forum's Sync Issues category.
-    let url = 'https://community.getmailspring.com/new-topic?category=sync';
-    if (erroredAccount) {
-      const { syncError } = erroredAccount;
-      if (syncError != null) {
-        url += `&title=${encodeURIComponent('Sync Error')}`;
-        const body = encodeURIComponent(
-          `Sync Error:\n\`\`\`\n${JSON.stringify(syncError, null, 2)}\n\`\`\``
-        );
-        url += `&body=${body}`;
-      }
+    // De-Mailspring: file issues on our own tracker, and don't leak the account
+    // email / raw sync error into an upstream (or public) URL.
+    let url = 'https://github.com/teras/Wellspring/issues/new';
+    if (erroredAccount && erroredAccount.syncError != null) {
+      url += `?title=${encodeURIComponent('Sync Error')}`;
     }
     shell.openExternal(url);
   };

@@ -78,6 +78,8 @@ client_secret.json
 /app/mailsync.dSYM
 .idea
 .claude/worktrees/
+.basil/
+pkg/
 /test-results
 /playwright-report
 /playwright/test-results/

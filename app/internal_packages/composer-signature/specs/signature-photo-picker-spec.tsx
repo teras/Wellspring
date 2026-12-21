@@ -34,12 +34,12 @@ describe('SignaturePhotoPicker', function () {
 
   afterEach(cleanup);
 
-  it('offers Gravatar and the company logo only when they exist', async () => {
+  it('offers Gravatar only when it exists, without the company logo lookup', async () => {
     show({ email: 'ada@example.com' });
     for (let i = 0; i < 10; i++) await Promise.resolve();
 
     expect(choices()).not.toContain('Gravatar Profile Photo');
-    expect(choices()).toContain('Company / Domain Logo');
+    expect(choices()).not.toContain('Company / Domain Logo');
   });
 
   it('keeps Image URL chosen while its field is emptied to retype it', () => {

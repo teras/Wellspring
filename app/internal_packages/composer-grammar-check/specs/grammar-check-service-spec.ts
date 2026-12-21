@@ -1,4 +1,3 @@
-import { MailspringAPIRequest } from 'mailspring-exports';
 import { isDictionarySpellingRule, LanguageToolBackend } from '../lib/grammar-check-service';
 
 function match(ruleId: string, offset: number, length: number) {
@@ -56,14 +55,18 @@ describe('LanguageToolBackend', () => {
 
   describe('check', () => {
     it('returns grammar matches and drops dictionary spelling matches', async () => {
-      spyOn(MailspringAPIRequest, 'makeRequest').andCallFake(() =>
-        Promise.resolve({
-          matches: [
-            match('MORFOLOGIK_RULE_EN_US', 0, 3),
-            match('EN_A_VS_AN', 8, 1),
-            match('MODAL_OF', 20, 8),
-          ],
-        })
+      spyOn(window, 'fetch').andCallFake(
+        async () =>
+          new Response(
+            JSON.stringify({
+              matches: [
+                match('MORFOLOGIK_RULE_EN_US', 0, 3),
+                match('EN_A_VS_AN', 8, 1),
+                match('MODAL_OF', 20, 8),
+              ],
+            }),
+            { status: 200 }
+          )
       );
 
       const errors = await new LanguageToolBackend().check(

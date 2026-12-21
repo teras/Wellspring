@@ -418,26 +418,26 @@ describe('MessageStore', function () {
       spyOn(win, 'setTitle');
     });
 
-    it('uses "Mailspring" when not in dev mode', function () {
+    it('uses "Wellspring" when not in dev mode', function () {
       spyOn(AppEnv, 'inDevMode').andReturn(false);
       MessageStore._thread = null;
       MessageStore._setWindowTitle();
-      expect(win.setTitle).toHaveBeenCalledWith('Mailspring');
+      expect(win.setTitle).toHaveBeenCalledWith('Wellspring');
 
       MessageStore._thread = new Thread({ id: '123', accountId: TEST_ACCOUNT_ID, subject: 'Hello' });
       MessageStore._setWindowTitle();
-      expect(win.setTitle).toHaveBeenCalledWith('Mailspring · Hello');
+      expect(win.setTitle).toHaveBeenCalledWith('Wellspring · Hello');
     });
 
-    it('uses "DEV Mailspring" when in dev mode', function () {
+    it('uses "DEV Wellspring" when in dev mode', function () {
       spyOn(AppEnv, 'inDevMode').andReturn(true);
       MessageStore._thread = null;
       MessageStore._setWindowTitle();
-      expect(win.setTitle).toHaveBeenCalledWith('DEV Mailspring');
+      expect(win.setTitle).toHaveBeenCalledWith('DEV Wellspring');
 
       MessageStore._thread = new Thread({ id: '123', accountId: TEST_ACCOUNT_ID, subject: 'Hello' });
       MessageStore._setWindowTitle();
-      expect(win.setTitle).toHaveBeenCalledWith('DEV Mailspring · Hello');
+      expect(win.setTitle).toHaveBeenCalledWith('DEV Wellspring · Hello');
     });
   });
 });

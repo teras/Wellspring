@@ -1346,19 +1346,19 @@ describe('MCP draft tools', function () {
       return queued[0];
     };
 
-    it("runs the composer extensions' send transforms on a tracked draft", function () {
+    it('does not add tracking markup when the tracking extensions are disabled', function () {
       this.draft.directlyAttachMetadata('open-tracking', { open_count: 0, open_data: [] });
       this.draft.directlyAttachMetadata('link-tracking', { tracked: true });
 
       waitsForPromise(async () => {
         const result: any = await sendDraft(this.client);
         expect(result.isError).toBeFalsy();
-        const { perRecipientBodies } = queuedSend(this.queued);
-
-        const recipientBody = perRecipientBodies['a@example.com'];
-        expect(recipientBody).toMatch(/<img alt="" src="[^"]+\/o\/[\w-]+\.png">/);
-        expect(recipientBody).toContain('/link/draft-1@mailspring/0?redirect=');
-        expect(perRecipientBodies.self).toBe(this.draft.body);
+        const task = queuedSend(this.queued);
+        expect(task.perRecipientBodies).toEqual({
+          self: '<p>See <a href="https://example.com/page">this</a></p>',
+          'a@example.com': '<p>See <a href="https://example.com/page">this</a></p>',
+        });
+        expect(task.draft.body).toBe('<p>See <a href="https://example.com/page">this</a></p>');
       });
     });
 

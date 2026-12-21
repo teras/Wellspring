@@ -15,13 +15,23 @@ const { safeStorage } = require('@electron/remote');
 const configCredentialsKey = 'credentials';
 
 // The real keychain varies by platform and may be locked or absent, so specs replace this.
+//
+// FORK-LOCAL: use the synchronous safeStorage API, not the async one upstream switched to in
+// #2823. Upstream's #2864 KWallet fix still writes and reads on the async path
+// (encrypt/decryptStringAsync), falling back to the sync API only to read legacy 1.23 blobs. On
+// KWallet6 + Electron 44 (this fork's target) the async API cannot read its own fresh output:
+// encryptStringAsync → decryptStringAsync round-trips to the WRONG plaintext and does NOT throw,
+// so _getKeyHash below would JSON.parse garbage, treat the keyset as empty, and let the next write
+// erase every account's password. The sync API talks to Secret.Service directly and round-trips
+// deterministically. So encrypt/decrypt stay sync; decryptLegacy is likewise sync and exists only
+// to satisfy _getKeyHash's fallback reference. Wrapped in Promise.resolve to keep the async-shaped
+// callers unchanged; sync has no re-encrypt hint.
 export const secureStorage = {
-  isAvailable: (): Promise<boolean> => safeStorage.isAsyncEncryptionAvailable(),
-  encrypt: (plaintext: string): Promise<Buffer> => safeStorage.encryptStringAsync(plaintext),
-  decrypt: (encrypted: Buffer): Promise<DecryptResult> => safeStorage.decryptStringAsync(encrypted),
-  // The synchronous API is kept only to read blobs written by 1.23 and earlier. On KWallet the
-  // two APIs key off different wallet entries (sync: "Chromium Keys", async: "Mailspring Keys"),
-  // so a 1.23 blob is unreadable through decryptStringAsync even though both are tagged "v11".
+  isAvailable: (): Promise<boolean> => Promise.resolve(safeStorage.isEncryptionAvailable()),
+  encrypt: (plaintext: string): Promise<Buffer> =>
+    Promise.resolve(safeStorage.encryptString(plaintext)),
+  decrypt: (encrypted: Buffer): Promise<DecryptResult> =>
+    Promise.resolve({ result: safeStorage.decryptString(encrypted), shouldReEncrypt: false }),
   decryptLegacy: (encrypted: Buffer): string => safeStorage.decryptString(encrypted),
 };
 
@@ -224,7 +234,7 @@ class KeyManager {
 
     const clickedButton = require('@electron/remote').dialog.showMessageBoxSync({
       type: 'error',
-      buttons: [localized('Mailspring Help'), localized('Quit')],
+      buttons: [localized('Wellspring Help'), localized('Quit')],
       message:
         err.message ||
         localized(

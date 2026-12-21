@@ -46,6 +46,12 @@ class SystemTrayIconStore {
 
     // If the theme changes from bright to dark mode or vice versa, we need to update the tray icon
     nativeTheme.on('updated', this._onNativeThemeUpdated);
+
+    // Update icon when user changes the tray theme preference
+    const disposable = AppEnv.config.onDidChange('core.workspace.traySystemTheme', () => {
+      this._updateIcon();
+    });
+    this._unsubscribers.push(() => disposable.dispose());
   }
 
   deactivate() {

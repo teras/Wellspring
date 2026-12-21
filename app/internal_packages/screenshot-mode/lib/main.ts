@@ -12,7 +12,7 @@ function getCurrentWindow() {
 
 function getCorrectTitle() {
   const thread = MessageStore.thread();
-  const appTitle = AppEnv.inDevMode() ? 'DEV Mailspring' : 'Mailspring';
+  const appTitle = AppEnv.inDevMode() ? 'DEV Wellspring' : 'Wellspring';
   return appTitle + (thread ? ' · ' + thread.subject : '');
 }
 
@@ -48,7 +48,7 @@ function patchWindowTitle() {
     originalSetTitle = win.setTitle.bind(win);
     win.setTitle = (title: string) => {
       if (enabled) {
-        originalSetTitle('Mailspring');
+        originalSetTitle('Wellspring');
       } else {
         originalSetTitle(title);
       }
@@ -56,7 +56,7 @@ function patchWindowTitle() {
   }
 
   if (enabled) {
-    originalSetTitle('Mailspring');
+    originalSetTitle('Wellspring');
   } else {
     originalSetTitle(getCorrectTitle());
   }

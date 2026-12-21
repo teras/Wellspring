@@ -580,6 +580,19 @@ export const expandSyncState = create('expandSyncState', ActionScopeWindow);
 export const searchQuerySubmitted = create('searchQuerySubmitted', ActionScopeWindow);
 export const searchQueryChanged = create('searchQueryChanged', ActionScopeWindow);
 export const searchCompleted = create('searchCompleted', ActionScopeWindow);
+/*
+  Public: Fired when external CardDAV contact fetch completes.
+
+  *Scope: Global*
+
+  Receives an {Object} with:
+  - sourceId: string
+  - sourceName: string
+  - success: boolean
+  - contactCount: number
+  - error: string (if any)
+*/
+export const externalCardDAVSyncResult = create('externalCardDAVSyncResult', ActionScopeGlobal);
 export const remoteSearchResultReceived = create('remoteSearchResultReceived', ActionScopeWindow);
 export const mailsyncProcessExited = create('mailsyncProcessExited', ActionScopeWindow);
 

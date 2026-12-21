@@ -144,10 +144,13 @@ class InitialPreferencesOptions extends React.Component<
             ))}
           </select>
           <div style={{ paddingTop: 20 }}>
-            <NewsletterSignup
-              emailAddress={this.props.account.emailAddress}
-              name={this.props.account.name}
-            />
+            {/* DISABLED: newsletter signup posts the user's email to Mailspring's servers. */}
+            {false && (
+              <NewsletterSignup
+                emailAddress={this.props.account.emailAddress}
+                name={this.props.account.name}
+              />
+            )}
           </div>
         </div>
       </div>
@@ -188,7 +191,7 @@ class InitialPreferencesPage extends React.Component<
     }
     return (
       <div className="page opaque" style={{ width: 900, height: 620 }}>
-        <h1 style={{ paddingTop: 100 }}>{localized(`Welcome to Mailspring`)}</h1>
+        <h1 style={{ paddingTop: 100 }}>{localized(`Welcome to Wellspring`)}</h1>
         <h4 style={{ marginBottom: 60 }}>{localized(`Let's set things up to your liking.`)}</h4>
         <ConfigPropContainer>
           <InitialPreferencesOptions account={this.state.account} />

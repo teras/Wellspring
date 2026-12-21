@@ -14,11 +14,6 @@ import { recipientIsUnknowable } from '../../activity/lib/activity-events';
 
 const accountId = 'graph-spec-account';
 
-function decodeOpenToken(html: string) {
-  const token = html.match(/\/o\/([A-Za-z0-9_-]+)\.png/)[1];
-  return JSON.parse(atob(token.replace(/-/g, '+').replace(/_/g, '/')));
-}
-
 function trackedDraft(recipients: string[]) {
   const draft = new Message({
     accountId,
@@ -57,14 +52,14 @@ describe('Tracking for accounts that send through Microsoft Graph', () => {
       'b@example.com',
       'self',
     ]);
-    expect(decodeOpenToken(task.perRecipientBodies['a@example.com']).recipient).toEqual(
-      'a@example.com'
+    expect(task.perRecipientBodies['a@example.com']).toBe(
+      '<p>Hello <a href="https://example.com/page">page</a></p>'
     );
     expect(task.draft.metadataForPluginId(OPEN_PLUGIN_ID).shared_body).toBeUndefined();
     expect(task.draft.metadataForPluginId(LINK_PLUGIN_ID).shared_body).toBeUndefined();
   });
 
-  it('sends one tracked body to everyone, an untracked one for the Sent copy, and records that when the account sends through Graph', () => {
+  it('leaves the shared body untracked when the account sends through Graph', () => {
     spyOn(AccountStore, 'accountForId').andReturn(
       new Account({ id: accountId, provider: 'office365', settings: { graph_send: true } } as any)
     );
@@ -73,11 +68,9 @@ describe('Tracking for accounts that send through Microsoft Graph', () => {
     expect(task.perRecipientBodies).toEqual({
       self: '<p>Hello <a href="https://example.com/page">page</a></p>',
     });
-    expect(decodeOpenToken(task.draft.body).recipient).toBeUndefined();
-    expect(task.draft.body).toContain('/link/tracked@example.test/0?redirect=');
-    expect(task.draft.body).not.toContain('&recipient=');
-    expect(task.draft.metadataForPluginId(OPEN_PLUGIN_ID).shared_body).toBe(true);
-    expect(task.draft.metadataForPluginId(LINK_PLUGIN_ID).shared_body).toBe(true);
+    expect(task.draft.body).toBe('<p>Hello <a href="https://example.com/page">page</a></p>');
+    expect(task.draft.metadataForPluginId(OPEN_PLUGIN_ID).shared_body).toBeUndefined();
+    expect(task.draft.metadataForPluginId(LINK_PLUGIN_ID).shared_body).toBeUndefined();
   });
 
   describe('recipientIsUnknowable', () => {

@@ -79,6 +79,14 @@ export class SyncbackMetadataTask extends Task {
     this.canBeUndone = !!this.undoValue;
   }
 
+  // Tasks crossing windows (Undo Send queued from a popout composer) are inflated with
+  // `new Task()` followed by fromJSON, so undoValue only arrives here.
+  fromJSON(json: any) {
+    super.fromJSON(json);
+    this.canBeUndone = !!this.undoValue;
+    return this;
+  }
+
   description() {
     // Shown in the undo toast when this task is undoable (it has an undoValue). Undo Send
     // renders its own toast content and does not use this.

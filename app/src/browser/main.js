@@ -410,6 +410,12 @@ const start = () => {
     app.removeListener('open-file', onOpenFileBeforeReady);
     app.removeListener('open-url', onOpenUrlBeforeReady);
 
+    // Keep Chromium's dictionary downloader local. macOS uses the OS spellchecker instead.
+    if (process.platform !== 'darwin') {
+      session.defaultSession.setSpellCheckerEnabled(false);
+      session.defaultSession.setSpellCheckerDictionaryDownloadURL('file:///');
+    }
+
     // Remove the Origin header for Microsoft OAuth requests. Native fetch in Electron
     // adds an Origin header which causes AADSTS90023 errors because Microsoft treats
     // it as a cross-origin request requiring SPA client-type registration. Desktop apps

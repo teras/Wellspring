@@ -192,7 +192,7 @@ export default class WindowLauncher {
 
   _hotWindowOpts() {
     const hotWindowOpts = this.createDefaultWindowOpts();
-    hotWindowOpts.hidden = DEBUG_SHOW_HOT_WINDOW;
+    hotWindowOpts.hidden = !DEBUG_SHOW_HOT_WINDOW; // Hot window should be hidden by default
     return hotWindowOpts;
   }
 }

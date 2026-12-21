@@ -1,3 +1,35 @@
+# 🌱 Wellspring
+
+**Wellspring is a telemetry-free, privacy-respecting fork of
+[Mailspring](https://github.com/Foundry376/Mailspring)**, maintained by
+[@teras](https://github.com/teras). It stays close to upstream — we regularly merge
+their updates and keep full credit to the original authors — while removing
+everything that phones home to the vendor. Same great Mailspring, drawn from a
+cleaner source.
+
+### Why this fork exists
+
+Stock Mailspring is an excellent client, but it talks to the vendor's servers
+(`getmailspring.com`) for telemetry, crash reporting, update checks, account
+identity, and its subscription-gated *Pro* tier. This fork takes that out:
+
+- **No telemetry, no phone-home.** Nothing is sent to `getmailspring.com`; crash
+  reports are never uploaded.
+- **No account, no subscription.** You never sign in to a Mailspring identity, and
+  paywalled client-side features are simply available. (Features that only worked
+  through the vendor's cloud — read receipts, link tracking, shareable links — are
+  not available, by design.)
+- **Talks to your servers, not a vendor.** IMAP/SMTP, CardDAV/CalDAV and your
+  provider's OAuth only. A few optional conveniences (e.g. Gravatar avatars,
+  LanguageTool grammar check) use anonymous, free public services — never a backend
+  that can identify you or gate features behind a paywall.
+- **Independent releases** for Linux (deb/rpm), macOS (signed + notarized) and
+  Windows on the **[Releases page](https://github.com/teras/Wellspring/releases)**.
+
+Everything below is upstream's original README, unchanged.
+
+---
+
 # 💌 Mailspring
 
 **Mailspring is an open source email client for Mac, Windows and Linux that you can reshape with a sentence.** It brings your email, calendar and contacts together in one app, syncs directly with your mail provider, and lets you build the custom sidebars, dashboards and workflows you need by describing them. The project started in 2017, has been used by more than 800,000 people, and works with Gmail, Office 365, Outlook.com, iCloud, Yahoo, Fastmail and any other IMAP provider.

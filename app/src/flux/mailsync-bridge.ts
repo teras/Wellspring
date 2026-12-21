@@ -152,6 +152,18 @@ export default class MailsyncBridge {
       this.sendSyncCalendarNow(accountId)
     );
 
+    // Handle external CardDAV sync requests
+    ipcRenderer.on('run-external-carddav-sync', (event, source) => {
+      // Send to the first available mailsync client
+      const clients = Object.values(this._clients);
+      if (clients.length > 0) {
+        clients[0].sendMessage({
+          type: 'sync-external-carddav',
+          source: source,
+        });
+      }
+    });
+
     Actions.queueTask.listen(this._onQueueTask, this);
     Actions.queueTasks.listen(this._onQueueTasks, this);
     Actions.cancelTask.listen(this._onCancelTask, this);
@@ -178,7 +190,7 @@ export default class MailsyncBridge {
 
   toggleVerboseLogging() {
     const { configDirPath } = AppEnv.getLoadSettings();
-    let message = localized('Thank you for helping debug Mailspring. Mailspring will now restart.');
+    let message = localized('Thank you for helping debug Wellspring. Wellspring will now restart.');
     let phrase = 'disabled';
 
     if (AppEnv.config.get(VERBOSE_UNTIL_KEY)) {
@@ -290,7 +302,7 @@ export default class MailsyncBridge {
     if (!this._clients[accountId]) {
       const { emailAddress } = AccountStore.accountForId(accountId) || { emailAddress: undefined };
       return AppEnv.showErrorDialog({
-        title: localized(`Mailspring is unable to sync %@`, emailAddress),
+        title: localized(`Wellspring is unable to sync %@`, emailAddress),
         message: localized(
           `In order to perform actions on this mailbox, you need to resolve the sync issue. Visit Preferences > Accounts for more information.`
         ),
@@ -354,7 +366,7 @@ export default class MailsyncBridge {
     } catch (error) {
       AppEnv.showErrorDialog({
         title: localized(`Cleanup Error`),
-        message: localized(`Mailspring was unable to reset the local cache. %@`, error),
+        message: localized(`Wellspring was unable to reset the local cache. %@`, error),
       });
     } finally {
       delete this._clients[account.id];
@@ -503,6 +515,12 @@ export default class MailsyncBridge {
         continue;
       }
 
+      // Handle external CardDAV sync result
+      if (json.type === 'external-carddav-sync-result') {
+        Actions.externalCardDAVSyncResult(json);
+        continue;
+      }
+
       const { type, modelJSONs, modelClass } = json;
       if (!modelJSONs || !type || !modelClass) {
         console.log(`Sync worker sent a JSON formatted message with unexpected keys: ${msg}`);
@@ -519,7 +537,6 @@ export default class MailsyncBridge {
         KeyManager.extractAndStoreAccountSecrets(new Account(modelJSONs[0]));
         continue;
       }
-
       if (modelClass === 'ProcessIdentityRefreshNeeded') {
         IdentityStore.fetchIdentitySoon();
         continue;

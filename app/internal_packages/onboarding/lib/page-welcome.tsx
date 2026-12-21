@@ -105,7 +105,7 @@ export const WelcomeDesktop = ({ sprung, leaving }: { sprung: boolean; leaving?:
         {s.content}
       </div>
     ))}
-    <h1 className="welcome-title">{localized('Welcome to Mailspring')}</h1>
+    <h1 className="welcome-title">{localized('Welcome to Wellspring')}</h1>
   </div>
 );
 
@@ -134,7 +134,7 @@ export default class WelcomePage extends React.Component<
 
   _onContinue = () => {
     handOffFromWelcome();
-    OnboardingActions.moveToPage('tutorial');
+    OnboardingActions.moveToPage('account-choose');
   };
 
   render() {

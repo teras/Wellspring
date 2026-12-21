@@ -234,7 +234,7 @@ export class ViewsHome extends React.Component<Record<string, never>, ViewsHomeS
     const candidates = Array.from(this._contentEl.querySelectorAll<HTMLElement>('[data-item-key]'))
       .map((el) => ({ key: el.dataset.itemKey, rect: el.getBoundingClientRect() }))
       .filter(({ rect }) =>
-        direction === 'down' ? rect.top >= from.bottom : rect.bottom <= from.top
+        direction === 'down' ? rect.top >= from.bottom - 1 : rect.bottom <= from.top + 1
       );
     if (!candidates.length) return null;
     const tops = candidates.map((c) => c.rect.top);

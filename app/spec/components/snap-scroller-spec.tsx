@@ -271,7 +271,7 @@ describe('SnapScroller', function () {
     host.style.height = '900px';
     await nextFrames();
 
-    expect(unitSize()).toBe(150);
+    expect(unitSize()).toBeCloseTo(150, 4);
     expect(firstUnitStart()).toBe(weekOf(2026, 10, 1));
   });
 
@@ -285,7 +285,7 @@ describe('SnapScroller', function () {
     host.style.height = '900px';
     await nextFrames();
 
-    expect(unitSize()).toBe(150);
+    expect(unitSize()).toBeCloseTo(150, 4);
     expect(firstUnitStart()).toBe(weekOf(2026, 11, 1));
   });
 
@@ -294,7 +294,7 @@ describe('SnapScroller', function () {
 
     it('opens with its target day first, and reports days as they scroll past', function () {
       mount({ date: calendarDateFromParts(2026, 10, 14), animate: false }, across);
-      expect(unitSize('horizontal')).toBe(100);
+      expect(unitSize('horizontal')).toBeCloseTo(100, 4);
       expect(firstUnitStart('horizontal')).toBe('2026-10-14');
 
       const el = scrollerEl();

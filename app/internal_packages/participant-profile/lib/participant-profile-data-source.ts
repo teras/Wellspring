@@ -1,5 +1,4 @@
-import { MailspringAPIRequest, Utils } from 'mailspring-exports';
-const { makeRequest } = MailspringAPIRequest;
+import { ContactAvatarService } from 'mailspring-exports';
 
 const CACHE_SIZE = 200;
 const CACHE_INDEX_KEY = 'pp-cache-v3-keys';
@@ -17,39 +16,16 @@ class ParticipantProfileDataSource {
   }
 
   async find(contact: { email: string; name: string }) {
-    const { email, name } = contact;
+    const { email } = contact;
 
-    if (!email || Utils.likelyNonHumanEmail(email)) {
-      return {};
-    }
+    // Use centralized avatar service
+    const avatarResult = await ContactAvatarService.getBestAvatar(email);
 
-    const data = this.getCache(email);
-    if (data) {
-      return data;
-    }
-
-    let body = null;
-
-    try {
-      body = await makeRequest({
-        server: 'identity',
-        method: 'GET',
-        path: `/api/info-for-email-v2/${email}?phrase=${encodeURIComponent(name)}`,
-      });
-    } catch (err) {
-      // we don't care about errors
-      return {};
-    }
-
-    if (!body.person) {
-      body.person = { email };
-    }
-    if (!body.company) {
-      body.company = {};
-    }
-
-    this.setCache(email, body);
-    return body;
+    return {
+      avatar: avatarResult.url,
+      person: { email },
+      company: {},
+    };
   }
 
   // LocalStorage Retrieval / Saving

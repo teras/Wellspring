@@ -224,7 +224,7 @@ class _MessageStore extends MailspringStore {
   }
 
   _setWindowTitle() {
-    const appTitle = AppEnv.inDevMode() ? 'DEV Mailspring' : 'Mailspring';
+    const appTitle = AppEnv.inDevMode() ? 'DEV Wellspring' : 'Wellspring';
     const title = appTitle + (this._thread ? ' · ' + this._thread.subject : '');
     require('@electron/remote').getCurrentWindow().setTitle(title);
   }

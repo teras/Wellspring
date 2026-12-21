@@ -7,47 +7,32 @@
   <summary><%= description %></summary>
   <description>
     <p>
-      Mailspring is a new version of Nylas Mail maintained by one of the original authors. It's
-      faster, leaner, and shipping today! It replaces the JavaScript sync code in Nylas Mail with
-      a new C++ sync engine based on Mailcore2. It uses roughly half the RAM and CPU of Nylas Mail
-      and idles with almost zero "CPU Wakes", which translates to great battery life. It also has
-      an entirely revamped composer and other great new features.
+      Wellspring is a telemetry-free, privacy-respecting fork of Mailspring. It keeps everything
+      that makes Mailspring great — a fast C++ sync engine based on Mailcore2 that uses roughly
+      half the RAM and CPU of Nylas Mail, a modern composer, Unified Inbox, Snooze, Send Later,
+      Mail Rules and Templates — while removing everything that phones home to the vendor.
     </p>
     <p>
-      Mailspring comes packed with powerful features like Unified Inbox, Snooze, Send Later, Mail
-      Rules, Templates and more. Mailspring Pro, which you can unlock with a monthly subscription,
-      adds even more features for people who send a ton of email: link tracking, read receipts,
-      mailbox analytics, contact and company profiles. All of these features run in the client -
-      Mailspring does not send your email credentials to the cloud.
+      Nothing is reported to the vendor's servers: no telemetry, no crash uploads, no account or
+      subscription required. The app talks only to your own mail accounts. Your credentials never
+      leave your computer.
     </p>
   </description>
 
-  <url type="homepage">https://getmailspring.com/</url>
-  <url type="bugtracker">https://community.getmailspring.com/c/bugs</url>
-  <url type="contact">https://community.getmailspring.com/c/help</url>
-  <url type="help">https://getmailspring.com/docs/</url>
-  <url type="faq">https://getmailspring.com/docs/faq</url>
-  <url type="donation">https://www.getmailspring.com/pro</url>
-  <url type="contribute">https://github.com/Foundry376/Mailspring/blob/master/CONTRIBUTING.md</url>
-  <url type="vcs-browser">https://github.com/Foundry376/Mailspring</url>
+  <url type="homepage">https://github.com/teras/Wellspring</url>
+  <url type="bugtracker">https://github.com/teras/Wellspring/issues</url>
+  <url type="vcs-browser">https://github.com/teras/Wellspring</url>
 
   <launchable type="desktop-id"><%= desktopName %></launchable>
 
-  <developer id="com.getmailspring">
-    <name>Mailspring</name>
+  <developer id="is.yot.wellspring">
+    <name>Wellspring</name>
   </developer>
 
   <branding>
     <color type="primary" scheme_preference="light">#d7f0f8</color>
     <color type="primary" scheme_preference="dark">#152330</color>
   </branding>
-
-  <screenshots>
-    <screenshot type="default">
-      <caption>Mailspring Hero</caption>
-      <image type="source">https://getmailspring.com/static/img/hero_graphic_linux@2x.png</image>
-    </screenshot>
-  </screenshots>
 
   <content_rating type="oars-1.1" />
 
@@ -77,7 +62,7 @@
       <url type="details">https://github.com/Foundry376/Mailspring/releases/tag/1.24.0</url>
     </release>
     <release version="1.23.0" date="2026-07-19">
-      <url type="details">https://github.com/Foundry376/Mailspring/releases/tag/1.23.0</url>
+      <url type="details">https://github.com/teras/Wellspring/releases/tag/v1.23.0</url>
     </release>
     <release version="1.22.0" date="2026-06-13" />
     <release version="1.21.1" date="2026-05-19" />

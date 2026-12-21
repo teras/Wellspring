@@ -8,7 +8,10 @@ class Spellchecker {
   private _session = require('@electron/remote').getCurrentWebContents().session;
 
   constructor() {
-    //this._session = ;
+    if (process.platform !== 'darwin') {
+      this._session.setSpellCheckerEnabled(false);
+      return;
+    }
 
     // Nobody will notice if spellcheck isn't available for a few seconds and it
     // takes a considerable amount of time to startup (212ms in dev mode on my 2017 MBP)

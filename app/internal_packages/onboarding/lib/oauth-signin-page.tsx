@@ -139,8 +139,10 @@ export default class OAuthSignInPage extends React.Component<
         return;
       }
       this._onReceivedCode(code);
-      response.writeHead(302, { Location: 'https://id.getmailspring.com/oauth/finished' });
-      response.end();
+      response.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
+      response.end(
+        localized('Sign-in complete. You can close this window and return to Wellspring.')
+      );
     });
     this._server.once('error', (err) => {
       AppEnv.showErrorDialog({
@@ -253,7 +255,7 @@ export default class OAuthSignInPage extends React.Component<
       return (
         <div>
           <h2>{localized('Successfully connected to %@!', this.props.serviceName)}</h2>
-          <h3>{localized('Adding your account to Mailspring…')}</h3>
+          <h3>{localized('Adding your account to Wellspring…')}</h3>
         </div>
       );
     }

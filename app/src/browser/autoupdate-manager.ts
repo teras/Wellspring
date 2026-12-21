@@ -6,7 +6,7 @@ import os from 'os';
 import fs from 'fs';
 import { localized } from '../intl';
 
-let autoUpdater = null;
+const autoUpdater = null;
 
 const IdleState = 'idle';
 const CheckingState = 'checking';
@@ -64,77 +64,17 @@ export default class AutoUpdateManager extends EventEmitter {
       host = `updates-staging.getmailspring.com`;
     }
 
-    // osVersion lets the server hold back releases this OS can't run (#3074). Squirrel.Windows
-    // can't take query params (Squirrel/Squirrel.Windows#132), but Update.exe is only ever
-    // handed the release directory from the response, never this URL.
-    const osVersion = encodeURIComponent(process.getSystemVersion());
-    this.feedURL = `https://${host}/check/${params.platform}/${params.arch}/${params.version}/${params.id}/${params.channel}?osVersion=${osVersion}`;
+    this.feedURL = `https://${host}/check/${params.platform}/${params.arch}/${params.version}/${params.id}/${params.channel}`;
     if (autoUpdater) {
       autoUpdater.setFeedURL(this.feedURL);
     }
   };
 
   setupAutoUpdater() {
-    if (process.platform === 'win32') {
-      const Impl = require('./autoupdate-impl-win32').default;
-      autoUpdater = new Impl();
-    } else if (process.platform === 'linux') {
-      const Impl = require('./autoupdate-impl-base').default;
-      autoUpdater = new Impl();
-    } else {
-      autoUpdater = require('electron').autoUpdater;
-    }
-
-    autoUpdater.on('error', (error) => {
-      if (this.specMode) return;
-      console.error(`Error Downloading Update: ${error.message}`);
-      this.setState(ErrorState);
-    });
-
-    autoUpdater.setFeedURL(this.feedURL);
-
-    autoUpdater.on('checking-for-update', () => {
-      this.setState(CheckingState);
-    });
-
-    autoUpdater.on('update-not-available', () => {
-      this.setState(NoUpdateAvailableState);
-    });
-
-    autoUpdater.on('update-available', () => {
-      this.setState(DownloadingState);
-    });
-
-    autoUpdater.on(
-      'update-downloaded',
-      (_event: Electron.Event, releaseNotes: string, releaseVersion: string) => {
-        this.releaseNotes = releaseNotes;
-        this.releaseVersion = releaseVersion;
-        this.setState(UpdateAvailableState);
-        this.emitUpdateAvailableEvent();
-      }
-    );
-
-    if (autoUpdater.supportsUpdates && !autoUpdater.supportsUpdates()) {
-      this.setState(UnsupportedState);
-      return;
-    }
-
-    this.checkAutomatically();
-    setInterval(this.checkAutomatically, 1000 * 60 * 30);
+    // DISABLED: Auto-update removed for local-only client
+    this.setState(UnsupportedState);
+    return;
   }
-
-  // People pinned to an older build (eg: the last release for their OS version) turn this off.
-  // "Check for Updates" in the menu still checks and installs.
-  checkAutomatically = () => {
-    if (this.config.get('core.updates.checkAutomatically') === false) {
-      return;
-    }
-    if ([UpdateAvailableState, UnsupportedState].includes(this.state)) {
-      return;
-    }
-    this.check({ hidePopups: true });
-  };
 
   emitUpdateAvailableEvent() {
     if (!this.releaseVersion) {

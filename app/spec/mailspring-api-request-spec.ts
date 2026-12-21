@@ -1,6 +1,6 @@
 import { IdentityStore } from '../src/flux/stores/identity-store';
 import { makeRequest } from '../src/flux/mailspring-api-request';
-import { requestJSON } from '../internal_packages/views/lib/agent/client';
+import { AgentClient } from '../internal_packages/views/lib/agent/client';
 
 describe('Identity server requests', function () {
   let sent: Headers[];
@@ -15,14 +15,23 @@ describe('Identity server requests', function () {
     });
   });
 
-  it('tell the server which version and platform the app is', async function () {
-    await makeRequest({ server: 'identity', method: 'GET', path: '/api/me' });
-    await requestJSON('https://id.example', 'GET', '/api/views/agent/usage');
-    for (const headers of sent) {
-      expect(headers.get('X-Mailspring-Version')).toBe('2.0.1-1a2b3c4d');
-      expect(headers.get('X-Mailspring-Platform')).toBe(`${process.platform}-${process.arch}`);
-      expect(headers.get('Authorization')).toBe(`Basic ${btoa('token:')}`);
+  it('refuse all identity API and cloud Views requests even with a stale identity', async function () {
+    const client = new AgentClient(() => 'https://id.example');
+    const calls = [
+      () => makeRequest({ server: 'identity', method: 'GET', path: '/api/me' }),
+      () => client.usage(),
+      () => client.streamEvents('view-1', () => {}, new AbortController().signal),
+    ];
+    for (const call of calls) {
+      let error: any = null;
+      try {
+        await call();
+      } catch (err) {
+        error = err;
+      }
+      expect(error).not.toBe(null);
+      expect(error.message).toContain('disabled in Wellspring');
     }
-    expect(sent.length).toBe(2);
+    expect(sent.length).toBe(0);
   });
 });

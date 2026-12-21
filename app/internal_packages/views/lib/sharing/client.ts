@@ -143,13 +143,10 @@ export class ShareClient implements ShareTransport {
     return parseShares(await requestJSON(this.root(), 'GET', path));
   }
 
-  async getShared(shareId: string) {
-    assertShareId(shareId);
-    const path = `/api/views/shared/${shareId}`;
-    return parseSharedInfo(
-      await requestJSON(this.root(), 'GET', path, undefined, { auth: false }),
-      shareId
-    );
+  async getShared(_shareId: string): Promise<SharedViewInfo> {
+    throw new AgentAPIError('Shared Views are disabled in Wellspring.', {
+      code: 'sharing_disabled',
+    });
   }
 
   async install(shareId: string) {
